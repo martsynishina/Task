@@ -1,5 +1,7 @@
 package jm.task.core.jdbc.util;
 
+import jm.task.core.jdbc.model.User;
+import org.hibernate.HibernateException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -10,9 +12,15 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Properties;
 
+import org.hibernate.SessionFactory;
+import org.hibernate.cfg.Configuration;
+import org.hibernate.cfg.Environment;
+
 public class Util {
 
     private static final Logger logger = LoggerFactory.getLogger(Util.class);
+
+    private static SessionFactory sessionFactory;
 
     private static final Properties PROPERTIES = new Properties();
 
@@ -40,5 +48,30 @@ public class Util {
             throw new IllegalStateException("Database configuration is not found");
         }
         return DriverManager.getConnection(URL, USERNAME, PASSWORD);
+    }
+
+    public static SessionFactory getSessionFactory() {
+        if (sessionFactory == null) {
+            try {
+                Configuration configuration = new Configuration();
+                Properties properties = new Properties();
+
+                properties.put(Environment.DRIVER, org.postgresql.Driver.class.getName());
+                properties.put(Environment.URL, PROPERTIES.getProperty("db.url"));
+                properties.put(Environment.USER, PROPERTIES.getProperty("db.username"));
+                properties.put(Environment.PASS, PROPERTIES.getProperty("db.password"));
+                properties.put(Environment.DIALECT, "org.hibernate.dialect.PostgreSQL95Dialect");
+                properties.put(Environment.HBM2DDL_AUTO, "none");
+
+                configuration.setProperties(properties);
+                configuration.addAnnotatedClass(User.class);
+                sessionFactory = configuration.buildSessionFactory();
+
+            } catch (HibernateException e) {
+                logger.error("Unable to create session factory", e);
+                throw new IllegalStateException("Unable to create session factory", e);
+            }
+        }
+        return sessionFactory;
     }
 }

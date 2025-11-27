@@ -27,6 +27,13 @@
             <AppenderRef ref = "Loggers"/>
         </Logger>
 
+        <Logger name = "org.hibernate.SQL"
+                level = "debug"
+                additivity = "false">
+            <AppenderRef ref = "Console"/>
+            <AppenderRef ref = "Loggers"/>
+        </Logger>
+
         <Root level = "info">
             <AppenderRef ref = "Console"/>
             <AppenderRef ref = "Loggers"/>
